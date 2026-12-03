@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ app_name or 'AI Website Testing Agent' }}</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>{{ app_name or 'AI Website Testing Agent' }}</h1>
+      <p class="subtitle">Secure browser automation, AI planning, and evidence-rich reports.</p>
+    </div>
+    <span class="badge warning">Authorized Testing Only</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

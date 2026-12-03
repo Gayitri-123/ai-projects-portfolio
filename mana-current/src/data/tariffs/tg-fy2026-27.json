@@ -1,0 +1,169 @@
+{
+  "id": "tg-fy2026-27",
+  "state": "TG",
+  "stateName": "Telangana",
+  "fy": "FY 2026-27",
+  "effectiveFrom": "2026-04-01",
+  "effectiveTo": "2027-03-31",
+  "regulator": "Telangana Electricity Regulatory Commission (TGERC)",
+  "order": {
+    "title": "Order on Revised Aggregate Revenue Requirement & Retail Supply Tariffs for FY 2026-27 (O.P. Nos. 79 & 80 of 2025)",
+    "date": "2026-03-30",
+    "url": "https://tgerc.telangana.gov.in/file_upload/uploads/Tariff%20Orders/Current%20Year%20Orders/2026/RST%20Order%20FY%202026-27.pdf"
+  },
+  "sources": [
+    { "label": "TGERC Retail Supply Tariff Order FY 2026-27 (dated 30.03.2026), Table 3-52, pp. 241-243", "url": "https://tgerc.telangana.gov.in/file_upload/uploads/Tariff%20Orders/Current%20Year%20Orders/2026/RST%20Order%20FY%202026-27.pdf" },
+    { "label": "TGERC Retail Supply Tariff Schedule FY 2026-27", "url": "https://tgerc.telangana.gov.in/file_upload/uploads/Tariff%20Orders/Tariff%20Schedule/Tariff%20Schedule%202026-27.pdf" },
+    { "label": "TGERC tariff orders listing", "url": "https://tgerc.telangana.gov.in/currentyearorders.php" }
+  ],
+  "discoms": [
+    { "code": "TGSPDCL", "name": "Southern Power Distribution Company of Telangana Ltd", "region": "Hyderabad, Rangareddy, Medchal, Mahabubnagar, Nalgonda, Medak and other southern districts" },
+    { "code": "TGNPDCL", "name": "Northern Power Distribution Company of Telangana Ltd", "region": "Warangal, Karimnagar, Khammam, Nizamabad, Adilabad and other northern districts" }
+  ],
+  "duty": {
+    "status": "not_included",
+    "note": "Tariffs are exclusive of Electricity Duty payable under the Telangana Electricity Duty Act, 1939 (order para 4.1.2). The order does not state the duty rate, so it is not added here."
+  },
+  "otherCharges": [
+    { "label": "Fuel Surcharge Adjustment (FSA/FCA)", "status": "not_included", "note": "Extra, as per TGERC Regulation No. 2 of 2023 (order para 4.11.1). It changes during the year and is not added here." },
+    { "label": "Delayed payment surcharge", "status": "not_included", "note": "Only if paid after the due date (order para 4.11.2)." }
+  ],
+  "validation": {
+    "status": "unverified",
+    "note": "Rates were transcribed from the official TGERC order. They have not yet been checked against a real TGSPDCL/TGNPDCL bill."
+  },
+  "categories": [
+    {
+      "id": "tg-lt1-domestic",
+      "code": "LT-I",
+      "name": "Domestic",
+      "group": "domestic",
+      "description": "Homes and residential premises: lights, fans and other domestic uses.",
+      "phases": ["single", "three"],
+      "singlePhaseMaxKw": 5,
+      "billingUnit": { "single": "kWh", "three": "kWh" },
+      "energy": {
+        "groups": [
+          { "id": "LT-I(A)", "label": "LT-I(A): up to 100 units/month", "maxUnits": 100,
+            "slabs": [ { "upto": 50, "rate": 1.95 }, { "upto": 100, "rate": 3.10 } ] },
+          { "id": "LT-I(B)(i)", "label": "LT-I(B)(i): 101 to 200 units/month", "maxUnits": 200,
+            "slabs": [ { "upto": 100, "rate": 3.40 }, { "upto": 200, "rate": 4.80 } ] },
+          { "id": "LT-I(B)(ii)", "label": "LT-I(B)(ii): above 200 units/month", "maxUnits": null,
+            "slabs": [ { "upto": 200, "rate": 5.10 }, { "upto": 300, "rate": 7.70 }, { "upto": 400, "rate": 9.00 }, { "upto": 800, "rate": 9.50 }, { "upto": null, "rate": 10.00 } ] }
+        ]
+      },
+      "fixed": {
+        "basis": "per_kw",
+        "loadRounding": "exact",
+        "rateByUnits": [ { "upto": 800, "value": 10 }, { "upto": null, "value": 50 } ]
+      },
+      "customer": {
+        "basis": "by_units",
+        "bands": [ { "upto": 50, "value": 40 }, { "upto": 100, "value": 70 }, { "upto": 200, "value": 90 }, { "upto": 300, "value": 100 }, { "upto": 400, "value": 120 }, { "upto": 800, "value": 140 }, { "upto": null, "value": 160 } ]
+      },
+      "minimum": null,
+      "source": { "pages": "Order pp. 241-242 (Table 3-52), 246-247 (para 4.2.3-4.2.4), 266 (customer charges)" },
+      "verification": "official",
+      "notes": [
+        "The sub-category (A, B(i) or B(ii)) depends on the month's total consumption; each sub-category is billed slab by slab (telescopic) from its own first slab.",
+        "Fixed charge is Rs 10 per kW of contracted load, and Rs 50 per kW when consumption is above 800 units in the month (Table 3-52). The order does not say whether a part kW is rounded up, so the load is used as entered."
+      ]
+    },
+    {
+      "id": "tg-lt2-commercial",
+      "code": "LT-II(A)/(B)",
+      "name": "Non-Domestic / Commercial",
+      "group": "commercial",
+      "description": "Shops, offices, hotels, hospitals, private educational institutions and other non-domestic premises.",
+      "phases": ["single", "three"],
+      "singlePhaseMaxKw": 5,
+      "billingUnit": { "single": "kWh", "three": "kWh" },
+      "kvahNote": "For loads of 10 kW and above a tri-vector meter is fitted and energy is billed in kVAh (order para 4.12.5). Enter the kVAh figure from your bill in that case.",
+      "energy": {
+        "groups": [
+          { "id": "LT-II(A)", "label": "LT-II(A): up to 50 units/month", "maxUnits": 50,
+            "slabs": [ { "upto": 50, "rate": 7.00 } ] },
+          { "id": "LT-II(B)", "label": "LT-II(B): above 50 units/month", "maxUnits": null,
+            "slabs": [ { "upto": 100, "rate": 8.50 }, { "upto": 300, "rate": 9.90 }, { "upto": 500, "rate": 10.40 }, { "upto": null, "rate": 11.00 } ] }
+        ]
+      },
+      "fixed": {
+        "basis": "per_kw",
+        "loadRounding": "exact",
+        "rateByUnits": [ { "upto": 50, "value": 30 }, { "upto": 300, "value": 70 }, { "upto": null, "value": 100 } ]
+      },
+      "customer": {
+        "basis": "by_units",
+        "bands": [ { "upto": 50, "value": 50 }, { "upto": 100, "value": 90 }, { "upto": 300, "value": 105 }, { "upto": 500, "value": 120 }, { "upto": null, "value": 160 } ]
+      },
+      "minimum": { "appliesTo": "energy", "singlePhase": 50, "threePhase": 100, "label": "Monthly minimum energy charges" },
+      "source": { "pages": "Order pp. 242 (Table 3-52), 247-248 (para 4.3.2-4.3.4), 266 (customer charges)" },
+      "verification": "official",
+      "notes": [
+        "LT-II(A) applies up to 50 units a month, LT-II(B) above 50 units; LT-II(B) is billed slab by slab from its own first slab.",
+        "Fixed charge per kW: Rs 30 in LT-II(A), Rs 70 up to 300 units and Rs 100 above 300 units in LT-II(B) (Table 3-52).",
+        "Hair-cutting salons (LT-II(D)) and advertising hoardings (LT-II(C)) have their own tariffs, which are not included in this calculator yet."
+      ]
+    },
+    {
+      "id": "tg-lt3-industry",
+      "code": "LT-III",
+      "name": "Industry (general)",
+      "group": "industrial",
+      "description": "Low-tension industrial units with contracted load up to 75 kW (93 kW for rice mills), excluding poultry, aquaculture and other special sub-categories.",
+      "phases": ["single", "three"],
+      "singlePhaseMaxKw": 5,
+      "billingUnit": { "single": "kWh", "three": "kWh" },
+      "kvahNote": "The order quotes LT-III energy charges in Rs/kWh or Rs/kVAh. Enter the billed units exactly as they appear on your bill.",
+      "energy": {
+        "groups": [
+          { "id": "LT-III", "label": "LT-III: Industries", "maxUnits": null, "slabs": [ { "upto": null, "rate": 7.70 } ] }
+        ]
+      },
+      "fixed": { "basis": "per_kw", "loadRounding": "exact", "rateByUnits": [ { "upto": null, "value": 100 } ] },
+      "customer": {
+        "basis": "by_load_hp",
+        "bands": [ { "upto": 20, "value": 100 }, { "upto": 50, "value": 350 }, { "upto": 125, "value": 1200 } ]
+      },
+      "minimum": null,
+      "source": { "pages": "Order pp. 242 (Table 3-52), 249-250 (para 4.4.3), 266 (customer charges)" },
+      "verification": "official",
+      "notes": [
+        "Customer charge depends on connected load in HP (up to 20 HP, 21-50 HP, 51-125 HP). The calculator converts kW to HP at 1 HP = 0.746 kW.",
+        "Seasonal-industry off-season rates and Time-of-Day charges are not included."
+      ]
+    },
+    {
+      "id": "tg-lt5-agri-corporate",
+      "code": "LT-V(A)",
+      "name": "Agriculture: corporate farmers",
+      "group": "agriculture",
+      "description": "Agricultural pump sets of corporate farmers (DSM measures mandatory).",
+      "phases": ["single", "three"],
+      "billingUnit": { "single": "kWh", "three": "kWh" },
+      "energy": { "groups": [ { "id": "LT-V(A)-corp", "label": "LT-V(A): Corporate farmers", "maxUnits": null, "slabs": [ { "upto": null, "rate": 2.50 } ] } ] },
+      "fixed": { "basis": "none", "loadRounding": "exact", "rateByUnits": [ { "upto": null, "value": 0 } ] },
+      "customer": { "basis": "flat", "bands": [ { "upto": null, "value": 30 } ] },
+      "minimum": null,
+      "source": { "pages": "Order pp. 242 (Table 3-52), 266 (customer charges)" },
+      "verification": "official",
+      "notes": [ "No fixed charge is listed for this sub-category." ]
+    },
+    {
+      "id": "tg-lt5-agri-other",
+      "code": "LT-V(A)",
+      "name": "Agriculture: other than corporate farmers (free supply)",
+      "group": "agriculture",
+      "description": "Agricultural pump sets of farmers other than corporate farmers.",
+      "phases": ["single", "three"],
+      "billingUnit": { "single": "kWh", "three": "kWh" },
+      "energy": { "groups": [ { "id": "LT-V(A)-other", "label": "LT-V(A): Other than corporate farmers", "maxUnits": null, "slabs": [ { "upto": null, "rate": 0 } ] } ] },
+      "fixed": { "basis": "none", "loadRounding": "exact", "rateByUnits": [ { "upto": null, "value": 0 } ] },
+      "customer": { "basis": "flat", "bands": [ { "upto": null, "value": 30 } ] },
+      "minimum": null,
+      "source": { "pages": "Order pp. 242 (Table 3-52), 266 (customer charges)" },
+      "verification": "official",
+      "notes": [ "Energy charge is Rs 0.00 per unit in the order. The customer charge table lists Rs 30/month for LT-V Agricultural; confirm with your DISCOM how it is applied to free-supply services." ]
+    }
+  ]
+}

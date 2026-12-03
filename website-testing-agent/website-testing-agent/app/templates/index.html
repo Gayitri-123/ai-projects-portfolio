@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="grid two">
+  <article class="card">
+    <h2>Run Test</h2>
+    <p class="note">{{ warning }}</p>
+
+    <label for="url">Website URL</label>
+    <input id="url" type="url" placeholder="https://example.com" required />
+
+    <label for="instruction">Natural-language test instruction</label>
+    <textarea id="instruction" rows="5" placeholder="Open login page, enter credentials, submit form, verify dashboard."></textarea>
+
+    <details>
+      <summary>Test credentials (in-memory only)</summary>
+      <div class="grid two compact">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="text" />
+        </div>
+        <div>
+          <label for="username">Username</label>
+          <input id="username" type="text" />
+        </div>
+        <div>
+          <label for="password">Password</label>
+          <input id="password" type="password" />
+        </div>
+        <div>
+          <label for="otp">OTP Placeholder</label>
+          <input id="otp" type="text" placeholder="Optional" />
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button id="scanBtn">Run Basic Scan</button>
+      <button id="planBtn" class="secondary">Generate Test Plan</button>
+      <button id="runBtn" class="accent">Run Complete Test</button>
+    </div>
+
+    <div id="loading" class="loading hidden">Running...</div>
+    <div id="planResult" class="codeblock"></div>
+  </article>
+
+  <article class="card">
+    <h2>Live Progress</h2>
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <ul id="progressList" class="progress-list"></ul>
+
+    <h3>Result Summary</h3>
+    <div id="summary" class="summary"></div>
+
+    <div class="grid two compact">
+      <section>
+        <h4>Console Errors</h4>
+        <ul id="consoleErrors" class="mono"></ul>
+      </section>
+      <section>
+        <h4>Network Failures</h4>
+        <ul id="networkFailures" class="mono"></ul>
+      </section>
+    </div>
+
+    <section>
+      <h4>Broken Links</h4>
+      <ul id="brokenLinks" class="mono"></ul>
+    </section>
+
+    <section>
+      <h4>Screenshot Gallery</h4>
+      <div id="screenshots" class="gallery"></div>
+    </section>
+  </article>
+</section>
+
+<section class="card">
+  <h2>Previous Test Runs</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Run ID</th>
+        <th>URL</th>
+        <th>Status</th>
+        <th>Steps</th>
+        <th>Duration</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="runsTable"></tbody>
+  </table>
+</section>
+{% endblock %}

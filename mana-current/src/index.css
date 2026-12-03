@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { font-feature-settings: "cv11", "ss01"; }
+  :focus-visible { outline: 2px solid theme("colors.volt.500"); outline-offset: 2px; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .card { @apply rounded-2xl border border-navy-100 bg-white shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-navy-900 text-white hover:bg-navy-700; }
+  .btn-volt { @apply btn bg-volt-500 text-navy-950 hover:bg-volt-400; }
+  .btn-ghost { @apply btn border border-navy-200 bg-white text-navy-900 hover:border-navy-500; }
+  .label { @apply mb-1.5 block text-sm font-medium text-navy-800; }
+  .input { @apply w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-[15px] text-navy-900 placeholder:text-navy-200 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-volt-300; }
+  .hint { @apply mt-1 text-xs text-navy-500; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-volt-600; }
+  .h1 { @apply text-3xl font-extrabold tracking-tight text-navy-950 sm:text-4xl; }
+  .h2 { @apply text-2xl font-bold tracking-tight text-navy-950 sm:text-3xl; }
+  .lead { @apply text-base leading-relaxed text-navy-600 sm:text-lg; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full bg-navy-50 px-2.5 py-1 text-xs font-medium text-navy-700; }
+  .seg { @apply flex rounded-xl border border-navy-200 bg-navy-50 p-1; }
+  .seg button { @apply flex-1 rounded-lg px-3 py-2 text-sm font-medium text-navy-600 transition; }
+  .seg button[aria-pressed="true"] { @apply bg-white text-navy-950 shadow-sm; }
+  .table-x { @apply w-full text-left text-sm; }
+  .table-x th { @apply border-b border-navy-100 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-navy-500; }
+  .table-x td { @apply border-b border-navy-50 px-3 py-2.5 align-top; }
+  .prose-x p { @apply mb-4 leading-relaxed text-navy-700; }
+  .prose-x h2 { @apply mb-3 mt-8 text-xl font-bold text-navy-950; }
+  .prose-x ul { @apply mb-4 list-disc space-y-1 pl-5 text-navy-700; }
+  .prose-x a { @apply font-medium text-navy-600 underline decoration-volt-400 underline-offset-2; }
+}

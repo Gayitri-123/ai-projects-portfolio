@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card">
+  <h2>Run {{ run.id }}</h2>
+  <p>Status: <span class="badge {{ run.status }}">{{ run.status }}</span></p>
+  <p>URL: {{ run.url }}</p>
+  <p>Instruction: {{ run.instruction }}</p>
+</section>
+{% endblock %}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Report {{ run.id }}</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; margin: 2rem; color: #17313e; }
+    h1, h2 { margin-bottom: 0.5rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .card { border: 1px solid #d5e3e8; border-radius: 10px; padding: 12px; background: #f8fcfe; }
+    .pass { color: #12683a; }
+    .fail { color: #8f1b2e; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    td, th { border: 1px solid #d5e3e8; padding: 8px; text-align: left; }
+    .small { font-size: 0.9rem; color: #3b5963; }
+  </style>
+</head>
+<body>
+  <h1>AI Website Testing Agent Report</h1>
+  <p class="small">Generated at {{ generated_at }}</p>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Run Summary</h2>
+      <p><strong>Run ID:</strong> {{ run.id }}</p>
+      <p><strong>URL:</strong> {{ run.url }}</p>
+      <p><strong>Instruction:</strong> {{ mask_sensitive_text(run.instruction) }}</p>
+      <p><strong>Status:</strong> {{ run.status }}</p>
+      <p><strong>Start:</strong> {{ run.started_at }}</p>
+      <p><strong>End:</strong> {{ run.completed_at }}</p>
+      <p><strong>Duration:</strong> {{ run.duration_seconds }}s</p>
+      <p><strong>Total Steps:</strong> {{ run.total_steps }}</p>
+      <p><strong>Passed:</strong> <span class="pass">{{ run.passed_steps }}</span></p>
+      <p><strong>Failed:</strong> <span class="fail">{{ run.failed_steps }}</span></p>
+      <p><strong>Pass Percentage:</strong> {{ pass_percentage }}%</p>
+    </article>
+
+    <article class="card">
+      <h2>Scan Details</h2>
+      <p><strong>HTTP Status:</strong> {{ run.http_status }}</p>
+      <p><strong>Page Title:</strong> {{ run.page_title }}</p>
+      <p><strong>Page Load Time:</strong> {{ run.page_load_time }}s</p>
+      <p><strong>Console Errors:</strong> {{ console_errors|length }}</p>
+      <p><strong>Network Failures:</strong> {{ network_failures|length }}</p>
+      <p><strong>Broken Links:</strong> {{ broken_links|length }}</p>
+    </article>
+  </section>
+
+  <h2>Step Results</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Action</th><th>Target</th><th>Status</th><th>Duration</th><th>Error</th><th>Screenshot</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for step in step_results %}
+      <tr>
+        <td>{{ step.step_number }}</td>
+        <td>{{ step.action }}</td>
+        <td>{{ step.target }}</td>
+        <td class="{{ 'pass' if step.status == 'passed' else 'fail' }}">{{ step.status }}</td>
+        <td>{{ step.duration_seconds }}s</td>
+        <td>{{ step.error_message }}</td>
+        <td>
+          {% if step.screenshot_path %}
+            {{ step.screenshot_path }}
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2>Failure Explanations and Suggested Fixes</h2>
+  <ul>
+    {% for item in suggestions %}
+      <li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

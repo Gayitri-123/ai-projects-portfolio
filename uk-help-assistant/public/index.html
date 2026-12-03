@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UK Help — health, housing &amp; schools</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>UK Help</h1>
+      <p class="tagline">Ask about health, housing or schools in the UK — in your language.</p>
+    </div>
+    <label class="lang">
+      <span>Language</span>
+      <select id="language">
+        <option value="auto">Auto-detect</option>
+        <option value="English">English</option>
+        <option value="Arabic">العربية</option>
+        <option value="Bengali">বাংলা</option>
+        <option value="Chinese (Simplified)">中文</option>
+        <option value="Farsi">فارسی</option>
+        <option value="French">Français</option>
+        <option value="Gujarati">ગુજરાતી</option>
+        <option value="Hindi">हिन्दी</option>
+        <option value="Kurdish (Sorani)">کوردی</option>
+        <option value="Pashto">پښتو</option>
+        <option value="Polish">Polski</option>
+        <option value="Portuguese">Português</option>
+        <option value="Punjabi">ਪੰਜਾਬੀ</option>
+        <option value="Romanian">Română</option>
+        <option value="Somali">Soomaali</option>
+        <option value="Spanish">Español</option>
+        <option value="Tamil">தமிழ்</option>
+        <option value="Telugu">తెలుగు</option>
+        <option value="Tigrinya">ትግርኛ</option>
+        <option value="Turkish">Türkçe</option>
+        <option value="Ukrainian">Українська</option>
+        <option value="Urdu">اردو</option>
+      </select>
+    </label>
+  </header>
+
+  <aside class="emergency" role="note">
+    <strong>Emergency?</strong> Call <a href="tel:999">999</a>.
+    Urgent but not an emergency: <a href="tel:111">NHS 111</a> (free, interpreters available).
+  </aside>
+
+  <main id="chat" aria-live="polite">
+    <div class="topics" id="topics">
+      <button data-q="How do I register with a GP (doctor)?">🩺 Register with a doctor</button>
+      <button data-q="I might become homeless. What help can the council give me?">🏠 Risk of homelessness</button>
+      <button data-q="My landlord won't fix repairs. What are my rights?">🔧 Repairs &amp; tenant rights</button>
+      <button data-q="How do I find a school place for my child?">🎒 Find a school place</button>
+      <button data-q="Can my child get free school meals?">🍎 Free school meals</button>
+      <button data-q="How do I get an interpreter at a hospital or GP appointment?">🗣️ Interpreter at NHS</button>
+    </div>
+  </main>
+
+  <form id="composer">
+    <textarea id="input" rows="2" dir="auto" placeholder="Type your question in any language…" required maxlength="4000"></textarea>
+    <button type="submit" id="send">Send</button>
+  </form>
+  <p class="footnote">General information only, not medical or legal advice. Don't share personal details like your NHS number or address. <button type="button" id="reset" class="link">New chat</button></p>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+- Build features around the Startup Builder AI Agent workflow.
+- Keep API contracts stable and backward compatible.
+- Add tests for schema or workflow changes.
+- Prefer small, composable tools and deterministic outputs.

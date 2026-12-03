@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Checkpoints</title>
+<style>
+:root {
+  --bg: #f6f6f3; --surface: #ffffff; --surface-2: #f0efea; --border: #e2e0d8;
+  --text: #1d1d1b; --muted: #6b6a64; --faint: #9a988f;
+  --accent: #3b5bdb; --accent-ink: #ffffff; --accent-soft: #e7ecfd;
+  --good: #2b8a3e; --good-soft: #e6f4ea; --warn: #b35c00; --warn-soft: #fdf0e1;
+  --bad: #c92a2a; --bad-soft: #fde8e8; --info-soft: #eceff3;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --surface: #1d1d1b; --surface-2: #262624; --border: #33332f;
+    --text: #ecebe6; --muted: #a3a29b; --faint: #75746d;
+    --accent: #7b93ff; --accent-ink: #0d0d0c; --accent-soft: #232a45;
+    --good: #69c47d; --good-soft: #1b2e20; --warn: #f0a24a; --warn-soft: #33261a;
+    --bad: #ff7b7b; --bad-soft: #3a1f1f; --info-soft: #262a30;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --surface: #1d1d1b; --surface-2: #262624; --border: #33332f;
+  --text: #ecebe6; --muted: #a3a29b; --faint: #75746d;
+  --accent: #7b93ff; --accent-ink: #0d0d0c; --accent-soft: #232a45;
+  --good: #69c47d; --good-soft: #1b2e20; --warn: #f0a24a; --warn-soft: #33261a;
+  --bad: #ff7b7b; --bad-soft: #3a1f1f; --info-soft: #262a30;
+  --shadow: none;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
+ul { margin: 0; padding-left: 1.2em; }
+.mono { font-family: var(--mono); font-size: .86em; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+/* ---------- layout ---------- */
+header {
+  position: sticky; top: 0; z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { max-width: 1320px; margin: 0 auto; padding: 14px 24px; display: flex; gap: 16px; align-items: center; }
+.brand { font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
+main { min-width: 0; }
+.objective { flex: 1; min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.layout { max-width: 1320px; margin: 0 auto; padding: 20px 24px 120px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+aside { position: sticky; top: 72px; display: grid; gap: 16px; max-height: calc(100vh - 92px); grid-template-rows: auto minmax(0, 1fr); }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 16px 16px 140px; }
+  .reviewer { flex: 1 1 100%; width: auto; }
+  .action-row .spacer { display: none; }
+  .action-row .btn { flex: 1; padding: 8px 10px; }
+  aside { position: static; max-height: none; grid-template-rows: auto; }
+  .header-inner { padding: 12px 16px; flex-wrap: wrap; }
+  .objective { flex-basis: 100%; order: 3; white-space: normal; }
+}
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card-pad { padding: 20px 22px; }
+.section { padding: 18px 22px; border-top: 1px solid var(--border); }
+.section:first-child { border-top: 0; }
+.section h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 10px; }
+
+/* ---------- status pill & stepper ---------- */
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 550; white-space: nowrap; background: var(--info-soft); color: var(--muted); }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pill.running { background: var(--accent-soft); color: var(--accent); }
+.pill.running::before { animation: pulse 1.4s ease-in-out infinite; }
+.pill.awaiting_review { background: var(--warn-soft); color: var(--warn); }
+.pill.approved { background: var(--good-soft); color: var(--good); }
+.pill.failed, .pill.rejected, .pill.bad { background: var(--bad-soft); color: var(--bad); }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.stepper { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 999px; font-size: 13px; color: var(--faint); border: 1px solid var(--border); background: var(--surface); }
+.step .dot { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--muted); }
+.step.done { color: var(--text); }
+.step.done .dot { background: var(--good); color: var(--surface); }
+.step.current { color: var(--text); border-color: var(--warn); background: var(--warn-soft); }
+.step.current .dot { background: var(--warn); color: var(--surface); }
+.step.revised .dot { background: var(--accent); color: var(--surface); }
+
+/* ---------- checkpoint ---------- */
+.cp-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.cp-head h2 { font-size: 22px; letter-spacing: -.015em; }
+.cp-head p { margin: 4px 0 0; color: var(--muted); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+
+.task { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.task:first-of-type { border-top: 0; padding-top: 0; }
+.task-id { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.task-q { font-weight: 550; }
+.task-meta { grid-column: 2; color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
+.tag.mono { font-family: var(--mono); font-size: 12px; }
+
+.badge { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.b-good { background: var(--good-soft); color: var(--good); }
+.b-warn { background: var(--warn-soft); color: var(--warn); }
+.b-bad { background: var(--bad-soft); color: var(--bad); }
+.b-info { background: var(--info-soft); color: var(--muted); }
+.b-accent { background: var(--accent-soft); color: var(--accent); }
+
+.cite { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); color: var(--accent); cursor: pointer; }
+.cite:hover { border-color: var(--accent); }
+.cite.disputed { color: var(--bad); text-decoration: line-through; }
+.cite.missing { color: var(--faint); border-style: dashed; cursor: help; }
+.cites { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
+
+.claim { padding: 12px 0; border-top: 1px solid var(--border); display: grid; gap: 6px; }
+.claim:first-of-type { border-top: 0; padding-top: 0; }
+.claim-row { display: flex; gap: 10px; align-items: baseline; }
+.claim-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); align-items: center; }
+.reason { font-size: 14px; color: var(--muted); }
+
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.search { flex: 1; min-width: 160px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+
+details.ev { border-top: 1px solid var(--border); }
+details.ev:first-of-type { border-top: 0; }
+details.ev summary { list-style: none; cursor: pointer; padding: 10px 0; display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: baseline; }
+details.ev summary::-webkit-details-marker { display: none; }
+details.ev[open] summary { padding-bottom: 6px; }
+details.ev.is-disputed .ev-claim { text-decoration: line-through; text-decoration-color: var(--bad); color: var(--muted); }
+.ev-id { font-family: var(--mono); font-weight: 600; color: var(--accent); }
+.ev-badges { display: flex; gap: 4px; }
+.ev-body { padding: 0 0 12px 54px; display: grid; gap: 6px; font-size: 14px; }
+blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--border); background: var(--surface-2); border-radius: 0 6px 6px 0; }
+
+.hero { padding: 18px 20px; border-radius: var(--radius); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.hero .label { font-size: 12.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.hero .rec { font-size: 19px; font-weight: 600; margin-top: 4px; letter-spacing: -.01em; }
+.meter { display: inline-flex; gap: 3px; vertical-align: middle; margin-left: 6px; }
+.meter i { width: 18px; height: 6px; border-radius: 3px; background: var(--border); }
+.meter i.on { background: var(--accent); }
+.alert { padding: 12px 14px; border-radius: 8px; background: var(--bad-soft); color: var(--bad); font-size: 14px; }
+.alert ul { margin-top: 4px; }
+.points { list-style: none; padding: 0; display: grid; gap: 8px; }
+.points li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.conf { font-size: 12px; color: var(--faint); }
+.options { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.option { border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: grid; gap: 8px; align-content: start; }
+.option h4 { font-size: 15px; }
+.pc { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.pc.pro { color: var(--good); } .pc.con { color: var(--bad); }
+
+/* ---------- action bar ---------- */
+.actions { position: sticky; bottom: 0; z-index: 4; margin-top: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 -4px 24px rgba(0,0,0,.08); display: grid; gap: 10px; }
+.actions textarea { width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.actions textarea:focus, .search:focus, .reviewer:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.reviewer { width: 170px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 14px; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--border); background: var(--surface); padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.btn:hover:not(:disabled) { background: var(--surface-2); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: var(--good); border-color: var(--good); color: var(--surface); }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--good); }
+.btn.danger { color: var(--bad); }
+.btn.danger.confirm { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.form-error { color: var(--bad); font-size: 14px; }
+
+/* ---------- waiting / done ---------- */
+.waiting { display: grid; place-items: center; text-align: center; gap: 10px; padding: 64px 24px; }
+.spinner { width: 28px; height: 28px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.latest { max-width: 520px; font-size: 14px; color: var(--muted); }
+pre.report { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.55 var(--mono); background: var(--surface-2); padding: 16px; border-radius: 8px; max-height: 60vh; overflow: auto; margin: 0; }
+
+/* ---------- sidebar ---------- */
+.side-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.side-head h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.feed-card { display: flex; flex-direction: column; min-height: 240px; overflow: hidden; }
+.feed { overflow-y: auto; padding: 6px 0; flex: 1; font-size: 13px; }
+.feed-item { display: grid; grid-template-columns: 58px 1fr; gap: 8px; padding: 4px 16px; }
+.feed-item time { color: var(--faint); font-family: var(--mono); font-size: 11.5px; padding-top: 2px; }
+.agent { font-weight: 600; margin-right: 6px; }
+.feed-msg { word-break: break-word; color: var(--muted); }
+.history { padding: 8px 16px 12px; display: grid; gap: 8px; font-size: 14px; }
+.history-item { display: grid; gap: 2px; }
+.history-item .fb { color: var(--muted); font-size: 13px; font-style: italic; }
+.empty { color: var(--faint); font-size: 14px; padding: 4px 0; }
+
+.banner { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--bad); color: var(--surface); padding: 8px 16px; border-radius: 999px; font-size: 14px; z-index: 10; }
+
+dialog { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); padding: 0; width: min(560px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.dlg-body { padding: 16px 18px; display: grid; gap: 10px; font-size: 14px; }
+.icon-btn { border: 0; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; color: var(--muted); padding: 4px 8px; border-radius: 6px; }
+.icon-btn:hover { background: var(--surface-2); }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">Research checkpoints</div>
+    <div class="objective" id="objective">Waiting for a run to start…</div>
+    <span class="pill" id="status">idle</span>
+  </div>
+</header>
+
+<div class="layout">
+  <main>
+    <nav class="stepper" id="stepper" aria-label="Checkpoints"></nav>
+    <div id="main"></div>
+  </main>
+  <aside>
+    <div class="card">
+      <div class="side-head"><h3>Decisions</h3></div>
+      <div class="history" id="history"><div class="empty">No checkpoints reviewed yet.</div></div>
+    </div>
+    <div class="card feed-card">
+      <div class="side-head"><h3>Agent activity</h3><span class="muted mono" id="event-count"></span></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="evidence-dialog" aria-labelledby="dlg-title">
+  <div class="dlg-head"><h3 id="dlg-title">Evidence</h3><button class="icon-btn" id="dlg-close" aria-label="Close">×</button></div>
+  <div class="dlg-body" id="dlg-body"></div>
+</dialog>
+<div class="banner hidden" id="banner">Connection lost — retrying…</div>
+
+<script nonce="__NONCE__">
+"use strict";
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+const STAGES = [
+  { key: "plan", label: "Plan", title: "Review the research plan", blurb: "Approve the tasks before agents start searching." },
+  { key: "evidence", label: "Evidence", title: "Review the evidence", blurb: "Check sources and how conflicts were resolved. A revision becomes a follow-up research task." },
+  { key: "decision", label: "Decision", title: "Review the decision", blurb: "Every point must cite evidence. Approving commits the result to long-term memory." },
+];
+const STATUS_LABEL = {
+  idle: "idle", running: "agents working", awaiting_review: "review needed", approved: "approved",
+  rejected: "rejected", failed: "failed",
+};
+const CLAIM_BADGE = { corroborated: "b-good", single_source: "b-info", conflicted: "b-warn", refuted: "b-bad" };
+const VERDICT_BADGE = { supported: "b-good", partially_supported: "b-warn", refuted: "b-bad", unresolved: "b-info" };
+const CONF_LEVEL = { low: 1, medium: 2, high: 3 };
+
+let since = 0;
+let events = [];
+let renderedCheckpoint = null;
+let renderedFinish = null;
+let evidenceIndex = new Map();
+let disputed = {};
+let lastState = null;
+
+// ---------- DOM helper: strings always become text nodes, never HTML ----------
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+function safeUrl(u) {
+  try { const url = new URL(u); return url.protocol === "http:" || url.protocol === "https:" ? url.href : null; }
+  catch { return null; }
+}
+function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } }
+function fmtTime(iso) { try { return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }); } catch { return ""; } }
+function pretty(s) { return String(s).replace(/_/g, " "); }
+function storage(key, value) {
+  try { if (value === undefined) return localStorage.getItem(key); localStorage.setItem(key, value); } catch { return null; }
+}
+
+// ---------- API ----------
+async function api(path, options = {}) {
+  const res = await fetch(path, { ...options, headers: { "X-Gate-Token": TOKEN, "Content-Type": "application/json", ...(options.headers || {}) } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error(body.error || res.statusText), { status: res.status });
+  return body;
+}
+
+async function poll() {
+  try {
+    const state = await api(`/api/state?since=${since}`);
+    document.getElementById("banner").classList.add("hidden");
+    render(state);
+  } catch (e) {
+    const banner = document.getElementById("banner");
+    banner.textContent = e.status === 403 ? "Invalid session token — open the URL printed in the terminal." : "Connection lost — retrying…";
+    banner.classList.remove("hidden");
+  } finally {
+    setTimeout(poll, 1500);
+  }
+}
+
+// ---------- top-level render ----------
+function render(state) {
+  lastState = state;
+  const run = state.run;
+  document.getElementById("objective").textContent = run.objective || "Waiting for a run to start…";
+  const status = document.getElementById("status");
+  status.className = `pill ${run.status}`;
+  status.textContent = STATUS_LABEL[run.status] || pretty(run.status);
+  document.title = state.pending ? "● Review needed — Research checkpoints" : "Research checkpoints";
+
+  renderStepper(state);
+  renderHistory(state.history);
+  appendEvents(state.events);
+  since = state.last_seq;
+
+  const main = document.getElementById("main");
+  if (state.pending) {
+    if (renderedCheckpoint !== state.pending.id) {
+      renderedCheckpoint = state.pending.id;
+      renderedFinish = null;
+      main.replaceChildren(renderCheckpoint(state.pending));
+    }
+  } else if (run.finished) {
+    if (renderedFinish !== run.id) {
+      renderedFinish = run.id;
+      renderedCheckpoint = null;
+      main.replaceChildren(renderFinished(run));
+    }
+  } else {
+    renderedCheckpoint = null;
+    renderedFinish = null;
+    const latest = events.length ? events[events.length - 1] : null;
+    const existing = main.querySelector(".waiting");
+    const text = latest ? `${latest.agent}: ${latest.message}` : "Waiting for the orchestrator…";
+    if (existing) existing.querySelector(".latest").textContent = text;
+    else main.replaceChildren(h("div", { class: "card waiting" },
+      h("div", { class: "spinner", role: "status", "aria-label": "Working" }),
+      h("h2", {}, run.id ? "Agents are working" : "No run yet"),
+      h("div", { class: "muted" }, run.id ? "This page will switch to the next checkpoint when it is ready." : "Start a run with --web and it will appear here."),
+      h("div", { class: "latest" }, text)));
+  }
+}
+
+function renderStepper(state) {
+  const pendingStage = state.pending ? state.pending.stage : null;
+  const approved = new Set(state.history.filter(x => x.action === "approve").map(x => x.stage));
+  const revised = new Set(state.history.filter(x => x.action === "revise").map(x => x.stage));
+  const finished = Boolean(state.run.finished);
+  const steps = STAGES.map((s, i) => {
+    let cls = "step";
+    if (s.key === pendingStage) cls += " current";
+    else if (approved.has(s.key)) cls += " done";
+    else if (revised.has(s.key)) cls += " revised";
+    const mark = approved.has(s.key) && s.key !== pendingStage ? "✓" : String(i + 1);
+    return h("div", { class: cls, "aria-current": s.key === pendingStage ? "step" : null }, h("span", { class: "dot" }, mark), s.label);
+  });
+  steps.push(h("div", { class: `step${finished ? " done" : ""}` }, h("span", { class: "dot" }, finished ? "✓" : "4"), "Report"));
+  document.getElementById("stepper").replaceChildren(...steps);
+}
+
+function renderHistory(history) {
+  const box = document.getElementById("history");
+  if (!history.length) { box.replaceChildren(h("div", { class: "empty" }, "No checkpoints reviewed yet.")); return; }
+  const badge = { approve: "b-good", revise: "b-accent", reject: "b-bad" };
+  box.replaceChildren(...history.slice().reverse().map(x => h("div", { class: "history-item" },
+    h("div", {}, h("span", { class: `badge ${badge[x.action]}` }, x.action), " ", h("strong", {}, pretty(x.stage)),
+      h("span", { class: "muted" }, ` · ${x.reviewer} · ${fmtTime(x.at)}`)),
+    x.feedback ? h("div", { class: "fb" }, `“${x.feedback}”`) : null)));
+}
+
+function agentColor(name) {
+  let hash = 0;
+  for (const ch of name.replace(/\[.*\]/, "")) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return `hsl(${hash % 360} 55% 50%)`;
+}
+function appendEvents(newEvents) {
+  if (!newEvents.length) return;
+  const feed = document.getElementById("feed");
+  const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 40;
+  for (const e of newEvents) {
+    events.push(e);
+    feed.append(h("div", { class: "feed-item" }, h("time", {}, fmtTime(e.at)),
+      h("div", {}, h("span", { class: "agent", style: `color:${agentColor(e.agent)}` }, e.agent), h("span", { class: "feed-msg" }, e.message))));
+  }
+  while (feed.childElementCount > 600) feed.firstElementChild.remove();
+  if (events.length > 600) events = events.slice(-600);
+  document.getElementById("event-count").textContent = `${events.length} events`;
+  if (nearBottom) feed.scrollTop = feed.scrollHeight;
+}
+
+// ---------- checkpoint ----------
+function renderCheckpoint(cp) {
+  const meta = STAGES.find(s => s.key === cp.stage) || { title: `Review: ${cp.stage}`, blurb: "" };
+  const d = cp.details || {};
+  evidenceIndex = new Map((d.evidence || []).map(e => [e.id, e]));
+  disputed = d.disputed || {};
+
+  let body;
+  if (cp.stage === "plan" && d.plan) body = renderPlan(d.plan);
+  else if (cp.stage === "evidence" && d.verification) body = renderEvidenceStage(d);
+  else if (cp.stage === "decision" && d.decision) body = renderDecision(d);
+  else body = [h("div", { class: "section" }, h("pre", { class: "report" }, cp.summary))];
+
+  const round = d.round && d.max_rounds ? h("span", { class: "badge b-info" }, `round ${d.round} of ${d.max_rounds}`) : null;
+  return h("div", {},
+    h("div", { class: "card" },
+      h("div", { class: "card-pad cp-head" },
+        h("div", {}, h("h2", {}, meta.title), h("p", {}, meta.blurb)),
+        h("div", { class: "muted mono" }, round, " ", `opened ${fmtTime(cp.opened_at)}`)),
+      ...body),
+    renderActions(cp));
+}
+
+function renderActions(cp) {
+  const reviewer = h("input", { class: "reviewer", placeholder: "Your name", "aria-label": "Reviewer name", value: storage("reviewer") || "" });
+  reviewer.addEventListener("change", () => storage("reviewer", reviewer.value.trim()));
+  const draftKey = `draft:${lastState.run.id}:${cp.id}`;
+  const feedback = h("textarea", { placeholder: cp.stage === "evidence"
+      ? "Feedback — for a revision, describe what else to research (becomes a follow-up task)…"
+      : "Feedback for the agents (required to request a revision, optional when rejecting)…", "aria-label": "Feedback" });
+  feedback.value = storage(draftKey) || "";
+  feedback.addEventListener("input", () => storage(draftKey, feedback.value));
+  const error = h("div", { class: "form-error", role: "alert" });
+  const buttons = [];
+
+  async function send(action) {
+    error.textContent = "";
+    if (action === "revise" && !feedback.value.trim()) { error.textContent = "Add feedback so the agents know what to change."; feedback.focus(); return; }
+    buttons.forEach(b => b.disabled = true);
+    try {
+      await api("/api/decision", { method: "POST", body: JSON.stringify({
+        checkpoint_id: cp.id, action, feedback: feedback.value.trim(), reviewer: reviewer.value.trim() || "web reviewer" }) });
+      storage(draftKey, "");
+      renderedCheckpoint = null;
+      document.getElementById("main").replaceChildren(h("div", { class: "card waiting" },
+        h("div", { class: "spinner" }), h("h2", {}, `Sent: ${action}`), h("div", { class: "latest" }, "Agents are picking it up…")));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      error.textContent = e.message;
+      buttons.forEach(b => b.disabled = false);
+    }
+  }
+
+  const reject = h("button", { class: "btn danger", type: "button" }, "Reject");
+  reject.addEventListener("click", () => {
+    if (!reject.classList.contains("confirm")) {
+      reject.classList.add("confirm"); reject.textContent = "Confirm reject";
+      setTimeout(() => { reject.classList.remove("confirm"); reject.textContent = "Reject"; }, 4000);
+      return;
+    }
+    send("reject");
+  });
+  const revise = h("button", { class: "btn", type: "button", onclick: () => send("revise") }, "Request revision");
+  const approve = h("button", { class: "btn primary", type: "button", onclick: () => send("approve") }, "Approve");
+  buttons.push(reject, revise, approve);
+  return h("div", { class: "actions" }, feedback,
+    h("div", { class: "action-row" }, reviewer, h("div", { class: "spacer" }), reject, revise, approve), error);
+}
+
+// ---------- citations & evidence ----------
+function cite(id) {
+  const ev = evidenceIndex.get(id);
+  if (!ev) return h("span", { class: "cite missing", title: "Not in the evidence ledger" }, id);
+  const isDisputed = id in disputed;
+  return h("button", { class: `cite${isDisputed ? " disputed" : ""}`, type: "button",
+    title: isDisputed ? `Disputed: ${disputed[id]}` : ev.claim, onclick: () => openEvidence(id) }, id);
+}
+function cites(ids) { return ids && ids.length ? h("span", { class: "cites" }, ids.map(cite)) : h("span", { class: "badge b-bad" }, "no evidence"); }
+
+function evidenceDetail(ev) {
+  const url = safeUrl(ev.source_url);
+  return [
+    id_in(disputed, ev.id) ? h("div", { class: "alert" }, h("strong", {}, "Disputed by verification: "), disputed[ev.id]) : null,
+    h("div", {}, h("strong", {}, ev.claim)),
+    h("blockquote", {}, ev.quote),
+    h("div", {}, "Source: ", url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, ev.source_title || hostOf(url)) : ev.source_url,
+      h("span", { class: "muted" }, url ? ` (${hostOf(url)})` : "")),
+    h("div", { class: "claim-meta" },
+      h("span", { class: "badge b-info" }, pretty(ev.source_type)),
+      h("span", {}, `confidence: ${ev.confidence}`),
+      ev.published ? h("span", {}, `published: ${ev.published}`) : null,
+      h("span", {}, `task ${ev.task_id} · ${ev.recorded_by}`)),
+  ];
+}
+function id_in(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+
+function openEvidence(id) {
+  const ev = evidenceIndex.get(id);
+  if (!ev) return;
+  document.getElementById("dlg-title").textContent = `Evidence ${id}`;
+  document.getElementById("dlg-body").replaceChildren(...evidenceDetail(ev).filter(Boolean));
+  document.getElementById("evidence-dialog").showModal();
+}
+document.getElementById("dlg-close").addEventListener("click", () => document.getElementById("evidence-dialog").close());
+document.getElementById("evidence-dialog").addEventListener("click", e => { if (e.target.id === "evidence-dialog") e.target.close(); });
+
+function evidenceList(items) {
+  let filter = "all", query = "";
+  const list = h("div", {});
+  const count = h("span", { class: "muted" });
+  function draw() {
+    const q = query.toLowerCase();
+    const shown = items.filter(e => (filter === "all" || (filter === "disputed") === id_in(disputed, e.id))
+      && (!q || [e.id, e.claim, e.quote, e.source_title, e.source_url].join(" ").toLowerCase().includes(q)));
+    count.textContent = `${shown.length} of ${items.length}`;
+    list.replaceChildren(...(shown.length ? shown.map(e => {
+      const isDisputed = id_in(disputed, e.id);
+      return h("details", { class: `ev${isDisputed ? " is-disputed" : ""}` },
+        h("summary", {}, h("span", { class: "ev-id" }, e.id), h("span", { class: "ev-claim" }, e.claim),
+          h("span", { class: "ev-badges" },
+            isDisputed ? h("span", { class: "badge b-bad" }, "disputed") : null,
+            h("span", { class: "badge b-info" }, pretty(e.source_type)),
+            h("span", { class: `badge ${e.confidence === "high" ? "b-good" : e.confidence === "low" ? "b-warn" : "b-info"}` }, e.confidence))),
+        h("div", { class: "ev-body" }, ...evidenceDetail(e).filter((_, i) => i !== 1)));
+    }) : [h("div", { class: "empty" }, "No evidence matches.")]));
+  }
+  const seg = h("div", { class: "seg", role: "group", "aria-label": "Filter evidence" });
+  for (const [key, label] of [["all", "All"], ["undisputed", "Undisputed"], ["disputed", "Disputed"]]) {
+    const b = h("button", { type: "button", "aria-pressed": String(key === filter) }, label);
+    b.addEventListener("click", () => { filter = key; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); draw(); });
+    seg.append(b);
+  }
+  const search = h("input", { class: "search", type: "search", placeholder: "Search claims, quotes, sources…", "aria-label": "Search evidence" });
+  search.addEventListener("input", () => { query = search.value; draw(); });
+  draw();
+  return [h("div", { class: "toolbar" }, seg, search, count), list];
+}
+
+// ---------- stage renderers ----------
+function renderPlan(plan) {
+  return [
+    h("div", { class: "section" }, h("h3", {}, "Objective"),
+      h("dl", { class: "kv" }, h("dt", {}, "Restated"), h("dd", {}, plan.objective_restated),
+        h("dt", {}, "Decision"), h("dd", {}, h("strong", {}, plan.decision_to_make)))),
+    h("div", { class: "section" }, h("h3", {}, "Success criteria"), h("ul", {}, plan.success_criteria.map(c => h("li", {}, c)))),
+    h("div", { class: "section" }, h("h3", {}, `Research tasks (${plan.tasks.length})`),
+      ...plan.tasks.map(t => h("div", { class: "task" },
+        h("div", { class: "task-id" }, t.id),
+        h("div", { class: "task-q" }, t.question),
+        h("div", { class: "task-meta" }, t.rationale),
+        h("div", { class: "task-meta" },
+          t.depends_on.length ? h("span", { class: "badge b-accent" }, `after ${t.depends_on.join(", ")}`) : h("span", { class: "badge b-good" }, "runs immediately"),
+          ...t.suggested_queries.map(q => h("span", { class: "tag mono" }, q)))))),
+    h("div", { class: "section" }, h("h3", {}, "Analysis approach"), h("div", {}, plan.analysis_approach)),
+  ];
+}
+
+function renderEvidenceStage(d) {
+  const v = d.verification;
+  const counts = {};
+  for (const c of v.claims) counts[c.status] = (counts[c.status] || 0) + 1;
+  const types = {};
+  for (const e of d.evidence) types[e.source_type] = (types[e.source_type] || 0) + 1;
+  return [
+    h("div", { class: "section" }, h("h3", {}, "At a glance"),
+      h("div", { class: "claim-meta" },
+        h("span", {}, h("strong", {}, String(d.evidence.length)), " evidence items"),
+        h("span", {}, h("strong", {}, String(Object.keys(disputed).length)), " disputed"),
+        ...Object.entries(counts).map(([k, n]) => h("span", { class: `badge ${CLAIM_BADGE[k] || "b-info"}` }, `${n} ${pretty(k)}`))),
+      h("div", { class: "claim-meta", style: "margin-top:8px" }, "Sources: ",
+        ...Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, n]) => h("span", { class: "tag" }, `${pretty(k)} ${n}`)))),
+    v.verdicts.length ? h("div", { class: "section" }, h("h3", {}, `Adjudicated conflicts (${v.verdicts.length})`),
+      ...v.verdicts.map(x => h("div", { class: "claim" },
+        h("div", { class: "claim-row" }, h("span", { class: `badge ${VERDICT_BADGE[x.verdict] || "b-info"}` }, pretty(x.verdict)), h("strong", {}, x.resolved_statement)),
+        h("div", { class: "reason" }, x.reasoning),
+        h("div", { class: "claim-meta" }, h("span", {}, `confidence: ${x.confidence}`), h("span", {}, "relies on ", cites(x.evidence_ids)))))) : null,
+    h("div", { class: "section" }, h("h3", {}, `Claims (${v.claims.length})`),
+      ...v.claims.map(c => h("div", { class: "claim" },
+        h("div", { class: "claim-row" }, h("span", { class: `badge ${CLAIM_BADGE[c.status] || "b-info"}` }, pretty(c.status)), h("span", {}, c.claim)),
+        h("div", { class: "claim-meta" },
+          h("span", {}, "supports ", c.supporting_evidence.length ? cites(c.supporting_evidence) : "—"),
+          h("span", {}, "contradicts ", c.contradicting_evidence.length ? cites(c.contradicting_evidence) : "—")),
+        c.notes ? h("div", { class: "reason" }, c.notes) : null))),
+    h("div", { class: "section" }, h("h3", {}, "Evidence ledger"), ...evidenceList(d.evidence)),
+  ];
+}
+
+function point(p) {
+  return h("li", {}, h("span", {}, p.statement), cites(p.evidence_ids), h("span", { class: "conf" }, p.confidence));
+}
+function meter(level) {
+  const n = CONF_LEVEL[level] || 0;
+  return h("span", { class: "meter", "aria-hidden": "true" }, [1, 2, 3].map(i => h("i", { class: i <= n ? "on" : "" })));
+}
+
+function renderDecision(d) {
+  const dec = d.decision, an = d.analysis;
+  return [
+    h("div", { class: "section" },
+      h("div", { class: "hero" }, h("div", { class: "label" }, "Recommendation"), h("div", { class: "rec" }, dec.recommendation),
+        h("div", { class: "muted", style: "margin-top:6px" }, `${dec.decision_question} · confidence: ${dec.overall_confidence}`, meter(dec.overall_confidence)))),
+    d.citation_errors && d.citation_errors.length ? h("div", { class: "section" },
+      h("div", { class: "alert", role: "alert" }, h("strong", {}, "These points failed the evidence check after automatic repair:"),
+        h("ul", {}, d.citation_errors.map(e => h("li", {}, e))))) : null,
+    h("div", { class: "section" }, h("h3", {}, "Why"), h("ul", { class: "points" }, dec.rationale.map(point))),
+    h("div", { class: "section" }, h("h3", {}, "Options considered"),
+      h("div", { class: "options" }, dec.options_considered.map(o => h("div", { class: "option" },
+        h("h4", {}, o.name), h("div", { class: "muted" }, o.description),
+        o.pros.length ? h("div", { class: "pc pro" }, "Pros") : null, o.pros.length ? h("ul", { class: "points" }, o.pros.map(point)) : null,
+        o.cons.length ? h("div", { class: "pc con" }, "Cons") : null, o.cons.length ? h("ul", { class: "points" }, o.cons.map(point)) : null)))),
+    h("div", { class: "section" }, h("h3", {}, "Risks"), dec.risks.length ? h("ul", { class: "points" }, dec.risks.map(point)) : h("div", { class: "empty" }, "None listed.")),
+    h("div", { class: "section" }, h("h3", {}, "Assumptions"), dec.assumptions.length ? h("ul", {}, dec.assumptions.map(a => h("li", {}, a))) : h("div", { class: "empty" }, "None listed.")),
+    h("div", { class: "section" }, h("h3", {}, "Open questions"), dec.open_questions.length ? h("ul", {}, dec.open_questions.map(a => h("li", {}, a))) : h("div", { class: "empty" }, "None listed.")),
+    an ? h("div", { class: "section" }, h("details", {}, h("summary", { style: "cursor:pointer" }, h("strong", {}, "Analysis behind it")),
+      h("div", { style: "display:grid;gap:12px;margin-top:10px" }, h("div", {}, an.summary),
+        an.quantitative_results.length ? h("div", {}, h("h3", {}, "Quantitative results"), h("ul", {}, an.quantitative_results.map(q => h("li", {}, q)))) : null,
+        an.gaps.length ? h("div", {}, h("h3", {}, "Gaps"), h("ul", {}, an.gaps.map(g => h("li", {}, g)))) : null))) : null,
+    h("div", { class: "section" }, h("details", {}, h("summary", { style: "cursor:pointer" }, h("strong", {}, `Evidence ledger (${d.evidence.length})`)),
+      h("div", { style: "margin-top:10px" }, ...evidenceList(d.evidence)))),
+  ];
+}
+
+function renderFinished(run) {
+  const ok = run.status === "approved";
+  const report = run.report || "";
+  const download = h("button", { class: "btn", type: "button" }, "Download report.md");
+  download.addEventListener("click", () => {
+    const a = h("a", { href: URL.createObjectURL(new Blob([report], { type: "text/markdown" })), download: `report-${run.id}.md` });
+    document.body.append(a); a.click(); a.remove();
+  });
+  return h("div", { class: "card" },
+    h("div", { class: "card-pad cp-head" },
+      h("div", {}, h("h2", {}, ok ? "Run complete" : `Run ended: ${pretty(run.status)}`),
+        h("p", {}, run.run_dir ? `Artifacts saved to ${run.run_dir}` : "")),
+      report ? download : null),
+    run.recommendation ? h("div", { class: "section" }, h("div", { class: "hero" }, h("div", { class: "label" }, ok ? "Approved recommendation" : "Recommendation"), h("div", { class: "rec" }, run.recommendation))) : null,
+    run.usage ? h("div", { class: "section" }, h("h3", {}, "Usage"),
+      h("div", { class: "claim-meta" }, ...Object.entries(run.usage).map(([k, v]) => h("span", { class: "tag" }, `${pretty(k)}: ${Number(v).toLocaleString()}`)))) : null,
+    report ? h("div", { class: "section" }, h("h3", {}, "Report"), h("pre", { class: "report" }, report)) : null);
+}
+
+poll();
+</script>
+</body>
+</html>
